@@ -1,0 +1,5 @@
+name: 'AEMET Forecast'
+type: module
+description: 'Shows the AEMET daily forecast for a Spanish municipality in an accessible block.'
+package: Weather
+core_version_requirement: ^11.5 || ^12

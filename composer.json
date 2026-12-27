@@ -1,0 +1,13 @@
+{
+    "name": "mariorivzz/aemet_forecast",
+    "description": "Shows the AEMET OpenData daily forecast for a Spanish municipality in an accessible block.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.3",
+        "drupal/core": "^11.5 || ^12"
+    },
+    "require-dev": {
+        "drush/drush": "^13.8"
+    }
+}

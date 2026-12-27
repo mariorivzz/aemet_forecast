@@ -1,0 +1,14 @@
+# Disposable Drupal site and dependencies, rebuilt with "ddev poser".
+/web/
+/vendor/
+/recipes/
+
+# A module does not pin exact versions; the site that installs it does.
+/composer.lock
+
+# Local configuration and secrets such as AEMET_API_KEY.
+/.ddev/config.local.yaml
+.env
+.env.local
+/.editorconfig
+/.gitattributes
