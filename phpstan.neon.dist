@@ -1,0 +1,7 @@
+parameters:
+  level: 6
+  ignoreErrors:
+    # Core does not describe the contents of form, render or configuration arrays.
+    -
+      identifier: missingType.iterableValue
+      path: src/Plugin/*

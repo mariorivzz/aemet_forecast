@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="aemet_forecast">
+  <description>Coding standards for aemet_forecast.</description>
+  <arg name="extensions" value="php,module,install,yml"/>
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+</ruleset>
