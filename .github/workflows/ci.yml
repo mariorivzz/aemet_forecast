@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Drupal ${{ matrix.drupal }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { drupal: '11.5', php: '8.3', drush: 'drush/drush:^13.8' }
+          # No stable Drush release can be installed next to core-dev 12 yet.
+          - { drupal: '12.0', php: '8.5', drush: '' }
+    env:
+      MODULE: web/modules/contrib/aemet_forecast
+      SIMPLETEST_DB: sqlite://localhost//tmp/test.sqlite
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: module
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, pdo_sqlite
+          coverage: none
+
+      - name: Build a Drupal site with the module
+        working-directory: .
+        run: |
+          composer create-project "drupal/recommended-project:~${{ matrix.drupal }}.0" site --no-install --no-interaction
+          cd site
+          composer config repositories.module '{"type": "path", "url": "../module", "options": {"symlink": false}}'
+          composer config allow-plugins true
+          # The core archive leaves out the test base classes.
+          composer config preferred-install.drupal/core source
+          composer require --no-interaction --no-update "mariorivzz/aemet_forecast:@dev"
+          composer require --no-interaction --dev "drupal/core-dev:~${{ matrix.drupal }}.0" ${{ matrix.drush }} -W
+
+      - name: Coding standards
+        run: vendor/bin/phpcs -s --standard=$MODULE/phpcs.xml.dist $MODULE
+
+      - name: Static analysis
+        run: vendor/bin/phpstan analyze -c $MODULE/phpstan.neon.dist $MODULE
+
+      - name: Unit and Kernel tests
+        run: vendor/bin/phpunit -c web/core $MODULE/tests
+
+      - name: Install and uninstall with Drush
+        if: matrix.drush != ''
+        run: |
+          vendor/bin/drush site:install minimal --db-url=sqlite://sites/default/files/.ht.sqlite --yes
+          vendor/bin/drush pm:install aemet_forecast --yes
+          vendor/bin/drush pm:uninstall aemet_forecast --yes
