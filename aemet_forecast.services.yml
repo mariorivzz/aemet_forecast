@@ -1,0 +1,4 @@
+services:
+  aemet_forecast.client:
+    class: Drupal\aemet_forecast\AemetClient
+    arguments: ['@http_client', '@settings']

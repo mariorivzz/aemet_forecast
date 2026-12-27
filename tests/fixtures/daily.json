@@ -1,0 +1,42 @@
+[
+  {
+    "nombre": "Ávila",
+    "provincia": "Ávila",
+    "prediccion": {
+      "dia": [
+        {
+          "fecha": "2026-12-27T00:00:00",
+          "probPrecipitacion": [
+            {"value": 0, "periodo": "00-24"},
+            {"value": 0, "periodo": "12-24"},
+            {"value": 35, "periodo": "18-24"}
+          ],
+          "estadoCielo": [
+            {"value": "", "periodo": "00-24", "descripcion": ""},
+            {"value": "", "periodo": "12-24", "descripcion": ""},
+            {"value": "17n", "periodo": "18-24", "descripcion": "Nubes altas"}
+          ],
+          "temperatura": {"maxima": 9, "minima": 0}
+        },
+        {
+          "fecha": "2026-12-28T00:00:00",
+          "probPrecipitacion": [
+            {"value": 80, "periodo": "00-24"},
+            {"value": 10, "periodo": "00-12"}
+          ],
+          "estadoCielo": [
+            {"value": "26", "periodo": "00-24", "descripcion": "Cubierto con lluvia"},
+            {"value": "12", "periodo": "00-12", "descripcion": "Poco nuboso"}
+          ],
+          "temperatura": {"maxima": 7, "minima": -3}
+        },
+        {
+          "fecha": "2027-01-02T00:00:00",
+          "probPrecipitacion": [{"value": 5}],
+          "estadoCielo": [{"value": "12", "descripcion": "Poco nuboso"}],
+          "temperatura": {"maxima": "", "minima": 2}
+        }
+      ]
+    }
+  }
+]
