@@ -1,0 +1,51 @@
+# 3. El cliente de AEMET
+
+Archivo: `src/AemetClient.php`
+
+## Las dos peticiones
+
+1. Se pide la predicción con la API key. AEMET no la devuelve: responde con una URL en `datos`.
+2. Se pide esa URL, ya sin clave, y llega la predicción.
+
+La URL dura unos cinco minutos, según las [preguntas frecuentes de AEMET](https://opendata.aemet.es/centrodedescargas/docs/FAQs220424.pdf). Por eso se guarda la predicción y nunca la URL.
+
+## Problemas que resuelve
+
+### Un 200 no garantiza que haya datos
+Al llamar sin clave, AEMET respondió `200` con el cuerpo vacío. Además, algunos errores llegan dentro del cuerpo, en el campo `estado`. El cliente comprueba tres cosas, en este orden:
+
+1. El código HTTP es 200.
+2. El cuerpo es JSON válido.
+3. `estado`, si existe, es 200.
+
+### La codificación
+`json_decode()` solo acepta UTF-8, pero la especificación de AEMET dice que los datos usan **ISO-8859-15**. Una "Á" rompería el JSON entero.
+
+No todo llega así: un error real de AEMET llegó en UTF-8. Por eso primero se comprueba y solo se convierte si hace falta:
+
+```php
+if (!mb_check_encoding($body, 'UTF-8')) {
+  $body = mb_convert_encoding($body, 'UTF-8', 'ISO-8859-15');
+}
+```
+
+### Tramos vacíos
+Cada día se divide en tramos (`00-24`, `12-24`, `18-24`...). Los del día actual que ya han pasado llegan vacíos, incluido `00-24`. Se usa el primer tramo con descripción, y la lluvia de **ese mismo tramo**, porque los pasados pueden contener un 0 engañoso.
+
+## Seguridad
+
+| Riesgo | Medida |
+|---|---|
+| La clave acaba en registros de servidores | Va en una cabecera, no en la URL |
+| La clave acaba en los registros de Drupal | No se copia el mensaje de Guzzle ni se encadena su excepción |
+| La clave acaba en Git | Se lee con `Settings`, que nunca se exporta |
+| La respuesta apunta a otro servidor | Solo se siguen URL de `https://opendata.aemet.es/` |
+| AEMET no responde y bloquea la página | 3 s para conectar y 5 s por petición |
+
+El penúltimo riesgo se llama **SSRF**: conseguir que tu servidor haga peticiones a donde quiera un atacante.
+
+## ¿Por qué no reintenta?
+La petición ocurre mientras alguien espera la página. Reintentar alargaría la espera y, con un error 429, empeoraría el problema. El siguiente intento llega cuando caduca el fallo guardado, a los cinco minutos.
+
+## Lo que queda por comprobar
+La codificación y la estructura del JSON se han probado con datos simulados y con el XML público de AEMET. Falta una petición con una API key real.
