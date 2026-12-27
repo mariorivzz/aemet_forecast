@@ -64,6 +64,8 @@ final class AemetClient implements AemetClientInterface {
       $response = $this->httpClient->request('GET', $url, [
         'headers' => $headers,
         'http_errors' => FALSE,
+        // A redirect could lead to another host and take the API key with it.
+        'allow_redirects' => FALSE,
         'connect_timeout' => 3,
         'timeout' => 5,
       ]);

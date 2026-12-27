@@ -125,6 +125,11 @@ final class AemetClientTest extends UnitTestCase {
       'no data URL' => [[new Response(200, [], '{"estado": 200}')], 'valid data URL'],
       'another host' => [[self::envelope('https://example.com/')], 'valid data URL'],
       'lookalike host' => [[self::envelope('https://opendata.aemet.es.example.com/')], 'valid data URL'],
+      'redirect with the key' => [[new Response(302, ['Location' => 'https://example.com/'])], 'HTTP status 302'],
+      'redirect of the data' => [
+        [self::envelope(), new Response(302, ['Location' => 'https://example.com/'])],
+        'HTTP status 302',
+      ],
       'expired data' => [
         [self::envelope(), new Response(200, [], '{"estado": 404, "descripcion": "datos expirados"}')],
         'status 404',

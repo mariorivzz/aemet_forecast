@@ -39,10 +39,12 @@ Cada día se divide en tramos (`00-24`, `12-24`, `18-24`...). Los del día actua
 | La clave acaba en registros de servidores | Va en una cabecera, no en la URL |
 | La clave acaba en los registros de Drupal | No se copia el mensaje de Guzzle ni se encadena su excepción |
 | La clave acaba en Git | Se lee con `Settings`, que nunca se exporta |
-| La respuesta apunta a otro servidor | Solo se siguen URL de `https://opendata.aemet.es/` |
+| La respuesta apunta a otro servidor | Solo se aceptan URL de `https://opendata.aemet.es/` y no se siguen redirecciones |
 | AEMET no responde y bloquea la página | 3 s para conectar y 5 s por petición |
 
 El penúltimo riesgo se llama **SSRF**: conseguir que tu servidor haga peticiones a donde quiera un atacante.
+
+Comprobar la URL no basta: Guzzle sigue redirecciones por defecto, y una podría llevar a otro servidor. Además, al cambiar de servidor solo elimina las cabeceras `Authorization` y `Cookie`, así que `api_key` viajaría con la petición. Por eso se usa `'allow_redirects' => FALSE`.
 
 ## ¿Por qué no reintenta?
 La petición ocurre mientras alguien espera la página. Reintentar alargaría la espera y, con un error 429, empeoraría el problema. El siguiente intento llega cuando caduca el fallo guardado, a los cinco minutos.
