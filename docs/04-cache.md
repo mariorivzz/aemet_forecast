@@ -21,6 +21,11 @@ El límite de AEMET es de 40 peticiones por minuto y usuario. Cada predicción n
 ### El bloqueo
 Si la caché caduca y llegan 50 visitas a la vez, las 50 preguntarían a AEMET. Con `lock`, solo pregunta la primera. Las demás esperan hasta 5 segundos y leen su resultado. Este problema se llama **cache stampede**.
 
+Hay dos casos menos evidentes:
+
+- **La predicción se guarda justo antes de obtener el bloqueo.** Una visita mira la caché, no encuentra nada y consigue el bloqueo que otra acaba de soltar. Por eso se vuelve a mirar la caché antes de llamar a AEMET.
+- **AEMET tarda más que la espera.** Las dos peticiones pueden sumar unos 10 segundos. Quien espera 5 y no encuentra nada muestra el aviso, pero solo durante **1 minuto**, porque la predicción puede estar a punto de llegar.
+
 ## El bloque: tiempo restante, no tiempo total
 
 ```php

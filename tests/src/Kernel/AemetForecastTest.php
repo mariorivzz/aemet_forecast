@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\aemet_forecast\Kernel;
 
+use Drupal\aemet_forecast\DailyForecast;
 use Drupal\aemet_forecast\ForecastProvider;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -78,7 +79,29 @@ final class AemetForecastTest extends KernelTestBase {
     $lock->expects($this->once())->method('wait');
     $this->container->set('lock', $lock);
 
-    $this->assertNull($this->container->get('aemet_forecast.provider')->getForecast('05019')->forecast);
+    $result = $this->container->get('aemet_forecast.provider')->getForecast('05019');
+    $this->assertNull($result->forecast);
+    $this->assertSame(0, $this->client->calls);
+    // The other process may be about to succeed, so this is not kept for long.
+    $this->assertSame($this->container->get('datetime.time')->getRequestTime() + ForecastProvider::WAIT_TTL, $result->expires);
+  }
+
+  /**
+   * Tests a forecast stored between the cache check and the lock.
+   */
+  public function testCacheIsCheckedAgainAfterLocking(): void {
+    $expires = $this->container->get('datetime.time')->getRequestTime() + 100;
+    $lock = $this->createMock(LockBackendInterface::class);
+    $lock->expects($this->once())->method('acquire')->willReturnCallback(function (string $cid) use ($expires): bool {
+      $this->container->get('cache.default')->set($cid, new DailyForecast('Madrid', 'Madrid', []), $expires);
+      return TRUE;
+    });
+    $lock->expects($this->once())->method('release');
+    $this->container->set('lock', $lock);
+
+    $result = $this->container->get('aemet_forecast.provider')->getForecast('28079');
+    $this->assertSame('Madrid', $result->forecast?->municipality);
+    $this->assertSame($expires, $result->expires);
     $this->assertSame(0, $this->client->calls);
   }
 

@@ -55,7 +55,7 @@ Usa el tiempo que les queda a los datos. Si les quedaran 2 minutos y el bloque s
 
 <details><summary>10. Caduca la caché y llegan 50 visitas a la vez. ¿Cuántas peticiones recibe AEMET?</summary>
 
-Las dos de una sola predicción. La primera visita obtiene el bloqueo y las demás esperan su resultado.
+Las dos de una sola predicción. La primera visita obtiene el bloqueo y las demás esperan su resultado. Quien obtiene el bloqueo vuelve a mirar la caché, por si otra visita acaba de guardar la predicción. Si AEMET tarda más de 5 segundos, las que esperan muestran el aviso, que caduca en un minuto.
 </details>
 
 ## Calidad

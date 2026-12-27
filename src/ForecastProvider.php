@@ -29,6 +29,11 @@ final class ForecastProvider {
    */
   public const int ERROR_TTL = 300;
 
+  /**
+   * Seconds that the notice is kept if another process is still asking AEMET.
+   */
+  public const int WAIT_TTL = 60;
+
   public function __construct(
     private readonly AemetClientInterface $client,
     private readonly CacheBackendInterface $cache,
@@ -42,20 +47,39 @@ final class ForecastProvider {
    */
   public function getForecast(string $municipality_code): ForecastResult {
     $cid = self::CACHE_TAG . ':' . $municipality_code;
-    $cached = $this->cache->get($cid);
-    if ($cached) {
-      return new ForecastResult($cached->data, (int) $cached->expire);
+    $result = $this->getCached($cid);
+    if ($result) {
+      return $result;
     }
 
     // Only one process asks AEMET; the rest wait for its result.
     if (!$this->lock->acquire($cid)) {
       $this->lock->wait($cid, 5);
-      $cached = $this->cache->get($cid);
-      return $cached
-        ? new ForecastResult($cached->data, (int) $cached->expire)
-        : new ForecastResult(NULL, $this->time->getRequestTime() + self::ERROR_TTL);
+      return $this->getCached($cid)
+        ?? new ForecastResult(NULL, $this->time->getRequestTime() + self::WAIT_TTL);
     }
 
+    try {
+      // Another process may have stored it just before this one got the lock.
+      return $this->getCached($cid) ?? $this->fetch($municipality_code, $cid);
+    }
+    finally {
+      $this->lock->release($cid);
+    }
+  }
+
+  /**
+   * Reads a stored forecast or failure.
+   */
+  private function getCached(string $cid): ?ForecastResult {
+    $cached = $this->cache->get($cid);
+    return $cached ? new ForecastResult($cached->data, (int) $cached->expire) : NULL;
+  }
+
+  /**
+   * Asks AEMET and stores the forecast or the failure.
+   */
+  private function fetch(string $municipality_code, string $cid): ForecastResult {
     try {
       $forecast = $this->client->getDailyForecast($municipality_code);
       $ttl = self::TTL;
@@ -69,13 +93,8 @@ final class ForecastProvider {
       $ttl = self::ERROR_TTL;
     }
 
-    try {
-      $expires = $this->time->getRequestTime() + $ttl;
-      $this->cache->set($cid, $forecast, $expires, [self::CACHE_TAG]);
-    }
-    finally {
-      $this->lock->release($cid);
-    }
+    $expires = $this->time->getRequestTime() + $ttl;
+    $this->cache->set($cid, $forecast, $expires, [self::CACHE_TAG]);
     return new ForecastResult($forecast, $expires);
   }
 
