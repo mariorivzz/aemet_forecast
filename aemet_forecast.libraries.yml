@@ -1,0 +1,4 @@
+forecast:
+  css:
+    component:
+      css/aemet-forecast.css: {}

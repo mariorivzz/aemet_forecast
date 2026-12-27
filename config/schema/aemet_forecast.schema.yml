@@ -1,0 +1,11 @@
+block.settings.aemet_forecast_daily:
+  type: block_settings
+  label: 'AEMET daily forecast block'
+  mapping:
+    municipality_code:
+      type: string
+      label: 'Municipality code'
+      constraints:
+        Regex:
+          pattern: '/^\d{5}$/'
+          message: 'The municipality code must have exactly five digits.'

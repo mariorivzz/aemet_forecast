@@ -1,0 +1,28 @@
+/**
+ * Colors are inherited from the theme, which is responsible for contrast.
+ */
+.aemet-forecast__scroll {
+  overflow-x: auto;
+}
+
+.aemet-forecast__scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.aemet-forecast__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.aemet-forecast__table caption {
+  font-weight: bold;
+  text-align: start;
+}
+
+.aemet-forecast__table th,
+.aemet-forecast__table td {
+  padding: 0.5rem;
+  border-block-end: 1px solid currentColor;
+  text-align: start;
+}

@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * Default theme implementation for the AEMET daily forecast.
+ *
+ * Available variables:
+ * - municipality: Municipality name, in Spanish.
+ * - province: Province name, in Spanish.
+ * - caption_id: Unique ID that names the scrollable region.
+ * - days: List of days. Each one has:
+ *   - date: Date as YYYY-MM-DD.
+ *   - label: Date for people, in the interface language.
+ *   - sky: Sky description, in Spanish, or null.
+ *   - maximum, minimum: Temperatures in °C, or null.
+ *   - rain: Probability of precipitation as a percentage, or null.
+ *
+ * @ingroup themeable
+ */
+#}
+{% set no_data = 'No data'|t %}
+<div class="aemet-forecast">
+  <div class="aemet-forecast__scroll" role="region" aria-labelledby="{{ caption_id }}" tabindex="0">
+    <table class="aemet-forecast__table">
+      <caption id="{{ caption_id }}">{{ 'Daily forecast for'|t }} <span lang="es">{{ municipality }} ({{ province }})</span></caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Day'|t }}</th>
+          <th scope="col">{{ 'Sky'|t }}</th>
+          <th scope="col">{{ 'Maximum'|t }}</th>
+          <th scope="col">{{ 'Minimum'|t }}</th>
+          <th scope="col">{{ 'Chance of rain'|t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in days %}
+          <tr>
+            <th scope="row"><time datetime="{{ day.date }}">{{ day.label }}</time></th>
+            <td>{% if day.sky is null %}{{ no_data }}{% else %}<span lang="es">{{ day.sky }}</span>{% endif %}</td>
+            <td>{{ day.maximum is null ? no_data : day.maximum ~ ' °C' }}</td>
+            <td>{{ day.minimum is null ? no_data : day.minimum ~ ' °C' }}</td>
+            <td>{{ day.rain is null ? no_data : day.rain ~ ' %' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="aemet-forecast__source">{{ 'Source:'|t }} <a href="https://www.aemet.es/" hreflang="es">© AEMET</a></p>
+</div>
