@@ -1,4 +1,17 @@
 services:
+  logger.channel.aemet_forecast:
+    parent: logger.channel_base
+    arguments: ['aemet_forecast']
+
   aemet_forecast.client:
     class: Drupal\aemet_forecast\AemetClient
     arguments: ['@http_client', '@settings']
+
+  aemet_forecast.provider:
+    class: Drupal\aemet_forecast\ForecastProvider
+    arguments:
+      - '@aemet_forecast.client'
+      - '@cache.default'
+      - '@lock'
+      - '@datetime.time'
+      - '@logger.channel.aemet_forecast'
