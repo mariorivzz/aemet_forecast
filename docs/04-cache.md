@@ -26,6 +26,14 @@ Hay dos casos menos evidentes:
 - **La predicción se guarda justo antes de obtener el bloqueo.** Una visita mira la caché, no encuentra nada y consigue el bloqueo que otra acaba de soltar. Por eso se vuelve a mirar la caché antes de llamar a AEMET.
 - **AEMET tarda más que la espera.** Las dos peticiones pueden sumar unos 10 segundos. Quien espera 5 y no encuentra nada muestra el aviso, pero solo durante **1 minuto**, porque la predicción puede estar a punto de llegar.
 
+### El límite de las búsquedas
+Con el buscador, cualquiera puede pedir miles de municipios distintos, y ninguno estaría en la caché. Para no agotar la cuota de AEMET, las búsquedas solo pueden pedirle **15 predicciones nuevas por minuto entre todos los visitantes**. Lo cuenta el servicio `flood` de Drupal.
+
+El límite es común, no por IP, porque AEMET cuenta por API key. Las predicciones ya guardadas y el municipio elegido por el sitio no se limitan. Quien lo supera ve el aviso, que caduca en un minuto.
+
+### La caché de cada búsqueda
+El bloque declara los contextos `url.query_args:place` y `url.query_args:municipality`, para que Drupal guarde una versión por búsqueda. Las sugerencias no pasan por Page Cache, porque crearían una entrada por cada texto tecleado; las guarda el navegador durante una hora.
+
 ## El bloque: tiempo restante, no tiempo total
 
 ```php
@@ -49,7 +57,7 @@ Lo que sí respeta es la cabecera `Expires`. `PageCacheSubscriber` la añade sol
 | `max-age: 0` | Page Cache también lo ignora |
 | Desactivar la caché de la página | Cada visita anónima reconstruiría la página |
 | Vaciar por etiqueta desde cron | Cron está fuera de alcance |
-| Cargar el bloque con JavaScript | Fuera de alcance, y no funcionaría sin él |
+| Cargar el bloque con JavaScript | No funcionaría sin él |
 
 ### Dos detalles del código
 - **Prioridad `-100`:** se ejecuta después de que Drupal haya reunido los datos de caché y puesto sus cabeceras.

@@ -25,10 +25,16 @@ final class TestAemetClient implements AemetClientInterface {
   public bool $fails = FALSE;
 
   /**
+   * The last requested municipality.
+   */
+  public string $lastCode = '';
+
+  /**
    * {@inheritdoc}
    */
   public function getDailyForecast(string $municipality_code): DailyForecast {
     $this->calls++;
+    $this->lastCode = $municipality_code;
     if ($this->fails) {
       throw new AemetException('Test failure.');
     }

@@ -6,6 +6,7 @@ namespace Drupal\aemet_forecast;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Psr\Log\LoggerInterface;
 
@@ -34,22 +35,46 @@ final class ForecastProvider {
    */
   public const int WAIT_TTL = 60;
 
+  /**
+   * Forecasts per minute that searches can request from AEMET, in total.
+   *
+   * AEMET allows 40 requests per minute and each forecast needs two. The rest
+   * is kept for the municipalities chosen by the site.
+   */
+  public const int SEARCH_LIMIT = 15;
+
   public function __construct(
     private readonly AemetClientInterface $client,
     private readonly CacheBackendInterface $cache,
     private readonly LockBackendInterface $lock,
     private readonly TimeInterface $time,
     private readonly LoggerInterface $logger,
+    private readonly FloodInterface $flood,
   ) {}
 
   /**
    * Gets the forecast for a municipality. It never throws AEMET errors.
+   *
+   * @param string $municipality_code
+   *   The five-digit INE code.
+   * @param bool $is_search
+   *   Whether a visitor chose the municipality. If so, the request to AEMET
+   *   counts towards SEARCH_LIMIT.
    */
-  public function getForecast(string $municipality_code): ForecastResult {
+  public function getForecast(string $municipality_code, bool $is_search = FALSE): ForecastResult {
     $cid = self::CACHE_TAG . ':' . $municipality_code;
     $result = $this->getCached($cid);
     if ($result) {
       return $result;
+    }
+
+    if ($is_search) {
+      // The limit is for everyone together, because AEMET counts by API key.
+      $event = self::CACHE_TAG . '.search';
+      if (!$this->flood->isAllowed($event, self::SEARCH_LIMIT, 60, 'all')) {
+        return new ForecastResult(NULL, $this->time->getRequestTime() + self::WAIT_TTL);
+      }
+      $this->flood->register($event, 60, 'all');
     }
 
     // Only one process asks AEMET; the rest wait for its result.

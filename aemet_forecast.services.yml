@@ -15,6 +15,10 @@ services:
       - '@lock'
       - '@datetime.time'
       - '@logger.channel.aemet_forecast'
+      - '@flood'
+
+  aemet_forecast.municipalities:
+    class: Drupal\aemet_forecast\MunicipalityRepository
 
   aemet_forecast.page_cache_subscriber:
     class: Drupal\aemet_forecast\EventSubscriber\PageCacheSubscriber

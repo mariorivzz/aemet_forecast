@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\aemet_forecast\Kernel;
 
 use Drupal\aemet_forecast\DailyForecast;
+use Drupal\aemet_forecast\Controller\MunicipalityController;
 use Drupal\aemet_forecast\ForecastProvider;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -15,6 +16,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Tests the provider, the block and the page cache inside Drupal.
@@ -112,8 +115,8 @@ final class AemetForecastTest extends KernelTestBase {
     $build = $this->container->get('plugin.manager.block')
       ->createInstance('aemet_forecast_daily', ['municipality_code' => '05019'])
       ->build();
-    $this->assertSame(ForecastProvider::TTL, $build['#cache']['max-age']);
     $this->setRawContent((string) $this->container->get('renderer')->renderInIsolation($build));
+    $this->assertSame(ForecastProvider::TTL, $build['#cache']['max-age']);
 
     $this->assertCount(5, $this->cssSelect('thead th[scope="col"]'));
     $this->assertCount(1, $this->cssSelect('tbody tr'), 'Past days are not shown.');
@@ -128,6 +131,85 @@ final class AemetForecastTest extends KernelTestBase {
     $this->assertText('No data');
     $this->assertText('© AEMET');
     $this->assertRaw('Cielo &lt;b&gt;raro&lt;/b&gt;');
+  }
+
+  /**
+   * Simulates a visit to a URL.
+   */
+  private function pushRequest(string $url): void {
+    $request = Request::create($url);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this->container->get('request_stack')->push($request);
+  }
+
+  /**
+   * Tests which municipality is shown for each URL.
+   */
+  #[TestWith(['', '05019', NULL])]
+  #[TestWith(['?place=41001', '41091', NULL])]
+  #[TestWith(['?place=la+coru%C3%B1a', '15030', NULL])]
+  #[TestWith(['?municipality=41091', '41091', NULL])]
+  #[TestWith(['?place=moya', '05019', 'There are several municipalities'])]
+  #[TestWith(['?place=%3Cb%3Exyz', '05019', 'No municipality was found for “&lt;b&gt;xyz”'])]
+  #[TestWith(['?municipality=99999', '05019', NULL])]
+  #[TestWith(['?place[]=x&municipality[]=y', '05019', NULL])]
+  public function testSearch(string $query, string $code, ?string $message): void {
+    $this->pushRequest('/' . $query);
+    $build = $this->container->get('plugin.manager.block')
+      ->createInstance('aemet_forecast_daily', ['municipality_code' => '05019'])
+      ->build();
+    $this->setRawContent((string) $this->container->get('renderer')->renderInIsolation($build));
+
+    $this->assertSame($code, $this->client->lastCode);
+    $this->assertContains('url.query_args:place', $build['#cache']['contexts']);
+    $this->assertCount(1, $this->cssSelect('form[role="search"] input[name="place"]'));
+    $this->assertCount($message === NULL ? 0 : 1, $this->cssSelect('[data-aemet-forecast-message]'));
+    if ($message !== NULL) {
+      $this->assertRaw($message);
+    }
+    if ($query === '?place=moya') {
+      $this->assertCount(1, $this->cssSelect('a[href="?municipality=16135"]'));
+    }
+  }
+
+  /**
+   * Tests that the search can be disabled.
+   */
+  public function testSearchDisabled(): void {
+    $this->pushRequest('/?municipality=41091');
+    $build = $this->container->get('plugin.manager.block')
+      ->createInstance('aemet_forecast_daily', ['municipality_code' => '05019', 'show_search' => FALSE])
+      ->build();
+    $this->setRawContent((string) $this->container->get('renderer')->renderInIsolation($build));
+    $this->assertSame('05019', $this->client->lastCode);
+    $this->assertCount(0, $this->cssSelect('form'));
+  }
+
+  /**
+   * Tests that searches cannot use up the AEMET request limit.
+   */
+  public function testSearchLimit(): void {
+    $provider = $this->container->get('aemet_forecast.provider');
+    for ($i = 0; $i < ForecastProvider::SEARCH_LIMIT; $i++) {
+      $this->assertNotNull($provider->getForecast("2800$i", TRUE)->forecast);
+    }
+    $blocked = $provider->getForecast('41091', TRUE);
+    $this->assertNull($blocked->forecast);
+    $this->assertSame($this->container->get('datetime.time')->getRequestTime() + ForecastProvider::WAIT_TTL, $blocked->expires);
+    $this->assertSame(ForecastProvider::SEARCH_LIMIT, $this->client->calls);
+
+    $this->assertNotNull($provider->getForecast('28000', TRUE)->forecast, 'Stored forecasts are not limited.');
+    $this->assertNotNull($provider->getForecast('05019')->forecast, 'The municipality of the site is not limited.');
+  }
+
+  /**
+   * Tests the suggestions.
+   */
+  public function testSuggestions(): void {
+    $controller = MunicipalityController::create($this->container);
+    $response = $controller->suggest(Request::create('/?place=sevil'));
+    $this->assertSame(['code' => '41091', 'label' => 'Sevilla (Sevilla)'], json_decode((string) $response->getContent(), TRUE)[0]);
+    $this->assertSame('[]', $controller->suggest(Request::create('/?place[]=x'))->getContent());
   }
 
   /**

@@ -19,7 +19,8 @@ En PHPStan hay una sola excepción, limitada a `src/Plugin`: Drupal no describe 
 |---|---|---|
 | `DailyForecastTest` | Unit | Tramos vacíos, valores ausentes y estructuras inesperadas |
 | `AemetClientTest` | Unit | Las dos peticiones, las codificaciones, cada fallo y que la clave no se filtra |
-| `AemetForecastTest` | Kernel | Caché, bloqueo, HTML accesible, validación, caducidad para anónimos y desinstalación |
+| `MunicipalityRepositoryTest` | Unit | La búsqueda por nombre y código postal, con los datos reales |
+| `AemetForecastTest` | Kernel | Caché, bloqueo, buscador, límite de búsquedas, HTML accesible, validación, caducidad para anónimos y desinstalación |
 
 Ningún test llama a AEMET. `MockHandler`, de Guzzle, devuelve respuestas preparadas. Así los tests no necesitan clave, no gastan peticiones y no fallan si AEMET se cae.
 

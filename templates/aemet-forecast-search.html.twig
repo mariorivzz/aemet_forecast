@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Default theme implementation for the municipality search.
+ *
+ * It is a normal GET form. The JavaScript of the module adds suggestions and
+ * avoids reloading the page.
+ *
+ * Available variables:
+ * - place: The text that was searched, or an empty string.
+ * - input_id: Unique ID of the text field.
+ * - suggestions_url: URL that returns suggestions as JSON.
+ *
+ * @ingroup themeable
+ */
+#}
+<form class="aemet-forecast-search" method="get" role="search" data-aemet-forecast-search data-suggestions-url="{{ suggestions_url }}">
+  <label class="aemet-forecast-search__label" for="{{ input_id }}">{{ 'Municipality or postal code'|t }}</label>
+  <div class="aemet-forecast-search__field">
+    <input class="aemet-forecast-search__input" id="{{ input_id }}" type="text" name="place" value="{{ place }}" maxlength="100" autocomplete="off" required>
+    <button class="aemet-forecast-search__button" type="submit">{{ 'Search'|t }}</button>
+  </div>
+</form>

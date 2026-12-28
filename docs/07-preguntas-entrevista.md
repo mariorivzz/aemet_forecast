@@ -58,19 +58,36 @@ Usa el tiempo que les queda a los datos. Si les quedaran 2 minutos y el bloque s
 Las dos de una sola predicción. La primera visita obtiene el bloqueo y las demás esperan su resultado. Quien obtiene el bloqueo vuelve a mirar la caché, por si otra visita acaba de guardar la predicción. Si AEMET tarda más de 5 segundos, las que esperan muestran el aviso, que caduca en un minuto.
 </details>
 
+## Buscador
+
+<details><summary>11. ¿Por qué el buscador no llama a AEMET con el código postal?</summary>
+
+Porque AEMET solo entiende códigos INE. Un archivo del módulo relaciona ambos y, si un código postal abarca varios municipios, el visitante elige.
+</details>
+
+<details><summary>12. ¿Qué pasa si alguien busca mil municipios seguidos?</summary>
+
+Las búsquedas solo pueden pedir a AEMET 15 predicciones nuevas por minuto entre todos los visitantes. El municipio del sitio no cuenta, así que la portada sigue funcionando.
+</details>
+
+<details><summary>13. ¿Y si el navegador no ejecuta JavaScript?</summary>
+
+El formulario recarga la página con la misma URL que usaría el JavaScript y muestra lo mismo.
+</details>
+
 ## Calidad
 
-<details><summary>11. ¿Cuándo eliges un test Unit y cuándo uno Kernel?</summary>
+<details><summary>14. ¿Cuándo eliges un test Unit y cuándo uno Kernel?</summary>
 
 Unit para lógica que no necesita Drupal, como convertir el JSON. Kernel cuando importa la integración: servicios, caché, render o base de datos.
 </details>
 
-<details><summary>12. ¿Cómo sabes que la clave no se filtra?</summary>
+<details><summary>15. ¿Cómo sabes que la clave no se filtra?</summary>
 
 Un test simula un fallo cuyo mensaje contiene la clave y comprueba que nuestra excepción no la incluye ni encadena la original. También se comprobó con una clave falsa contra AEMET: no apareció en los registros.
 </details>
 
-<details><summary>13. ¿Qué mejorarías?</summary>
+<details><summary>16. ¿Qué mejorarías?</summary>
 
-Actualizar los datos en segundo plano, para que ninguna visita espere; mostrar la última predicción válida si AEMET falla; y añadir la traducción al español de la interfaz.
+Actualizar los datos en segundo plano, para que ninguna visita espere; mostrar la última predicción válida si AEMET falla; y probar el JavaScript del buscador en un navegador dentro de la CI.
 </details>

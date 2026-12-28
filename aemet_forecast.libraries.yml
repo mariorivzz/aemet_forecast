@@ -2,3 +2,14 @@ forecast:
   css:
     component:
       css/aemet-forecast.css: {}
+
+search:
+  css:
+    component:
+      css/aemet-forecast-search.css: {}
+  js:
+    js/aemet-forecast-search.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once

@@ -6,15 +6,19 @@ namespace Drupal\aemet_forecast\Plugin\Block;
 
 use Drupal\aemet_forecast\DailyForecast;
 use Drupal\aemet_forecast\ForecastProvider;
+use Drupal\aemet_forecast\MunicipalityRepository;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Shows the daily forecast for a municipality.
@@ -43,6 +47,10 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
    *   The date formatter.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   The time service.
+   * @param \Drupal\aemet_forecast\MunicipalityRepository $municipalities
+   *   The municipalities that can be searched.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    */
   public function __construct(
     array $configuration,
@@ -51,6 +59,8 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
     protected ForecastProvider $forecastProvider,
     protected DateFormatterInterface $dateFormatter,
     protected TimeInterface $time,
+    protected MunicipalityRepository $municipalities,
+    protected RequestStack $requestStack,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -66,6 +76,8 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
       $container->get('aemet_forecast.provider'),
       $container->get('date.formatter'),
       $container->get('datetime.time'),
+      $container->get('aemet_forecast.municipalities'),
+      $container->get('request_stack'),
     );
   }
 
@@ -73,7 +85,7 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
    * {@inheritdoc}
    */
   public function defaultConfiguration(): array {
-    return ['municipality_code' => ''];
+    return ['municipality_code' => '', 'show_search' => TRUE];
   }
 
   /**
@@ -88,6 +100,11 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
       '#required' => TRUE,
       '#maxlength' => 5,
       '#size' => 5,
+    ];
+    $form['show_search'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Let visitors search for another municipality'),
+      '#default_value' => $this->configuration['show_search'],
     ];
     return $form;
   }
@@ -106,13 +123,107 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
    */
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $this->configuration['municipality_code'] = $form_state->getValue('municipality_code');
+    $this->configuration['show_search'] = (bool) $form_state->getValue('show_search');
   }
 
   /**
    * {@inheritdoc}
    */
   public function build(): array {
-    $result = $this->forecastProvider->getForecast($this->configuration['municipality_code']);
+    if (!$this->configuration['show_search']) {
+      return $this->buildForecast($this->configuration['municipality_code']);
+    }
+
+    // Without a valid search, show the municipality chosen by the site.
+    $code = $this->configuration['municipality_code'];
+    $message = [];
+    $place = trim(mb_substr($this->getQueryArgument('place'), 0, 100));
+    if ($place !== '') {
+      $found = $this->municipalities->find($place);
+      if (count($found) === 1) {
+        $code = $found[0]->code;
+      }
+      else {
+        $message = $this->buildMessage($place, $found);
+      }
+    }
+    else {
+      $code = $this->municipalities->get($this->getQueryArgument('municipality'))->code ?? $code;
+    }
+
+    return [
+      '#type' => 'container',
+      '#attributes' => ['data-aemet-forecast' => TRUE],
+      '#attached' => ['library' => ['aemet_forecast/search']],
+      '#cache' => ['contexts' => ['url.query_args:place', 'url.query_args:municipality']],
+      'search' => [
+        '#theme' => 'aemet_forecast_search',
+        '#place' => $place,
+        '#input_id' => Html::getUniqueId('aemet-forecast-place'),
+        '#suggestions_url' => Url::fromRoute('aemet_forecast.municipalities')->toString(),
+      ],
+      'result' => [
+        '#type' => 'container',
+        '#attributes' => ['data-aemet-forecast-result' => TRUE],
+        'message' => $message,
+        'forecast' => $this->buildForecast($code),
+      ],
+    ];
+  }
+
+  /**
+   * Gets a text from the URL. Anything else, such as an array, is ignored.
+   */
+  private function getQueryArgument(string $name): string {
+    $value = $this->requestStack->getCurrentRequest()?->query->all()[$name] ?? '';
+    return is_string($value) ? $value : '';
+  }
+
+  /**
+   * Explains why a search did not lead to a single municipality.
+   *
+   * @param string $place
+   *   The searched text.
+   * @param list<\Drupal\aemet_forecast\Municipality> $found
+   *   The municipalities to choose from, if any.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function buildMessage(string $place, array $found): array {
+    $items = [];
+    foreach ($found as $municipality) {
+      $url = Url::fromRoute('<none>', [], [
+        'query' => ['municipality' => $municipality->code],
+        'attributes' => ['lang' => 'es'],
+      ]);
+      $items[] = Link::fromTextAndUrl($municipality->label(), $url);
+    }
+    return [
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['aemet-forecast-search__message'],
+        'data-aemet-forecast-message' => TRUE,
+      ],
+      'text' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $items
+          ? $this->t('There are several municipalities for “@place”. Choose one:', ['@place' => $place])
+          : $this->t('No municipality was found for “@place”. Check the name or the postal code.', ['@place' => $place]),
+      ],
+      'items' => $items ? ['#theme' => 'item_list', '#items' => $items] : [],
+    ];
+  }
+
+  /**
+   * Builds the forecast of a municipality, or a notice if there is none.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function buildForecast(string $code): array {
+    $result = $this->forecastProvider->getForecast($code, $code !== $this->configuration['municipality_code']);
     $days = $result->forecast ? $this->buildDays($result->forecast) : [];
 
     if ($result->forecast && $days) {

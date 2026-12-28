@@ -9,3 +9,6 @@ block.settings.aemet_forecast_daily:
         Regex:
           pattern: '/^\d{5}$/'
           message: 'The municipality code must have exactly five digits.'
+    show_search:
+      type: boolean
+      label: 'Let visitors search for another municipality'
