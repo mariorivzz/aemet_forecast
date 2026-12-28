@@ -152,6 +152,9 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
     $timezone = new \DateTimeZone(self::TIMEZONE);
     $today = (new \DateTimeImmutable('@' . $this->time->getRequestTime()))->setTimezone($timezone)->format('Y-m-d');
 
+    // Translatable because the order and the words around it change.
+    $format = (string) $this->t('l j F', [], ['context' => 'PHP date format']);
+
     $days = [];
     foreach ($forecast->days as $day) {
       if ($day->date < $today) {
@@ -160,8 +163,9 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
       $timestamp = (new \DateTimeImmutable($day->date, $timezone))->getTimestamp();
       $days[] = [
         'date' => $day->date,
-        'label' => $this->dateFormatter->format($timestamp, 'custom', 'l j F', self::TIMEZONE),
+        'label' => $this->dateFormatter->format($timestamp, 'custom', $format, self::TIMEZONE),
         'sky' => $day->sky,
+        'icon' => $day->icon,
         'maximum' => $day->maximum,
         'minimum' => $day->minimum,
         'rain' => $day->rainProbability,

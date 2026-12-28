@@ -23,7 +23,7 @@ Visita
 | `ForecastResult` | La predicción (o su ausencia) y cuándo caduca | Todo lo demás |
 | `DailyForecastBlock` | Configuración, fechas, render array | AEMET, HTTP |
 | `PageCacheSubscriber` | La cabecera `Expires` | El contenido |
-| `AemetForecastHooks` | Registrar la plantilla | Todo lo demás |
+| `AemetForecastHooks` | Registrar la plantilla y la traducción | Todo lo demás |
 
 La prueba de que está bien repartido: si AEMET cambia su JSON, solo tocas `DailyForecast`. Si cambia la caducidad, solo `ForecastProvider`.
 
@@ -46,6 +46,12 @@ Una temperatura de 0 °C es un dato; la ausencia de temperatura, no. Por eso los
 
 ### Propiedades `protected` en el bloque
 Las demás clases usan `private readonly`, pero el bloque no. Drupal puede serializar los plugins dentro de un formulario y necesita restaurar esas propiedades después. PHPStan detectó este problema durante el desarrollo.
+
+### Los iconos salen del código de AEMET
+`DailyForecast` convierte el código del cielo en un nombre de icono. Así, la plantilla no depende de los códigos de AEMET. Los iconos son decorativos: el texto del cielo siempre los acompaña.
+
+### Textos en inglés con traducción incluida
+Drupal espera que el código esté en inglés. La traducción al español está en `translations/aemet_forecast.es.po` y Drupal la importa si el sitio usa ese idioma.
 
 ## Lo que se dejó fuera
 Formulario global de ajustes, cron, JavaScript, mapas, buscador de municipios y predicción por horas. El municipio se configura en cada bloque, así que un ajuste global no aportaría nada.

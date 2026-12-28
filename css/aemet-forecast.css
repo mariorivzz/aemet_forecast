@@ -1,7 +1,182 @@
 /**
- * Colors are inherited from the theme, which is responsible for contrast.
+ * The summary sets both its background and its text color, always with a
+ * contrast of at least 4.5:1. Everywhere else the text color is inherited from
+ * the theme, and lines are tints of it, so they also suit dark themes.
  */
+.aemet-forecast {
+  --aemet-forecast-accent: #2476bd;
+  --aemet-forecast-line: color-mix(in srgb, currentColor 12%, transparent);
+  --aemet-forecast-cloud: #7492af;
+
+  container-type: inline-size;
+}
+
+/* Summary of the nearest day. Its color follows the weather. */
+.aemet-forecast__next {
+  --aemet-forecast-cloud: #fff;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: center;
+  padding: 2.5rem;
+  color: #fff;
+  border-radius: 1.75rem;
+  background: linear-gradient(150deg, var(--aemet-forecast-from), var(--aemet-forecast-to));
+}
+
+.aemet-forecast__next--clear {
+  --aemet-forecast-from: #0b5fa5;
+  --aemet-forecast-to: #2476bd;
+}
+
+.aemet-forecast__next--partly {
+  --aemet-forecast-from: #14568f;
+  --aemet-forecast-to: #3a74a5;
+}
+
+.aemet-forecast__next--cloudy {
+  --aemet-forecast-from: #3d5872;
+  --aemet-forecast-to: #58738c;
+}
+
+.aemet-forecast__next--rain {
+  --aemet-forecast-from: #203a55;
+  --aemet-forecast-to: #41627f;
+}
+
+.aemet-forecast__next--snow {
+  --aemet-forecast-from: #3a5d80;
+  --aemet-forecast-to: #4c7193;
+}
+
+.aemet-forecast__next--storm {
+  --aemet-forecast-from: #2b2d52;
+  --aemet-forecast-to: #4a4f7c;
+}
+
+.aemet-forecast__next--fog {
+  --aemet-forecast-from: #4a5964;
+  --aemet-forecast-to: #63727d;
+}
+
+.aemet-forecast__summary p {
+  margin: 0;
+}
+
+.aemet-forecast__place {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Core translates month names with a capital, which is wrong in Spanish. */
+.aemet-forecast time:lang(es) {
+  text-transform: lowercase;
+}
+
+.aemet-forecast__date::first-letter,
+.aemet-forecast__table time::first-letter {
+  text-transform: uppercase;
+}
+
+.aemet-forecast__table time {
+  display: inline-block;
+}
+
+.aemet-forecast__summary .aemet-forecast__temperature {
+  display: flex;
+  margin-block: 1.25rem 0.75rem;
+  font-size: clamp(5rem, 20cqi, 8rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+.aemet-forecast__temperature span {
+  margin-inline-start: 0.2em;
+  font-size: 0.3em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.aemet-forecast__sky {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.aemet-forecast__next .aemet-forecast__icon {
+  width: clamp(6rem, 28cqi, 13rem);
+}
+
+.aemet-forecast__facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 1rem 3rem;
+  margin: 0;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid rgb(255 255 255 / 30%);
+}
+
+.aemet-forecast__facts dt {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.aemet-forecast__facts dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Icons. */
+.aemet-forecast__icon {
+  flex: none;
+  width: 2.25rem;
+  height: auto;
+  aspect-ratio: 1;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.aemet-forecast__sun {
+  fill: #ffc22e;
+  stroke: #ffc22e;
+  stroke-width: 4;
+}
+
+.aemet-forecast__cloud {
+  fill: var(--aemet-forecast-cloud);
+}
+
+.aemet-forecast__drops,
+.aemet-forecast__flakes,
+.aemet-forecast__fog {
+  stroke: #4ba3e3;
+  stroke-width: 4;
+}
+
+.aemet-forecast__flakes {
+  stroke-width: 5;
+}
+
+.aemet-forecast__fog {
+  stroke: var(--aemet-forecast-cloud);
+}
+
+.aemet-forecast__bolt {
+  fill: #ffc22e;
+}
+
+.aemet-forecast__next :is(.aemet-forecast__drops, .aemet-forecast__flakes) {
+  stroke: #a9d8ff;
+}
+
+/* All days. */
 .aemet-forecast__scroll {
+  margin-block-start: 2rem;
   overflow-x: auto;
 }
 
@@ -12,17 +187,104 @@
 
 .aemet-forecast__table {
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
 }
 
 .aemet-forecast__table caption {
-  font-weight: bold;
+  padding-block-end: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
   text-align: start;
 }
 
 .aemet-forecast__table th,
 .aemet-forecast__table td {
-  padding: 0.5rem;
-  border-block-end: 1px solid currentColor;
+  padding: 0.75rem 1rem 0.75rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--aemet-forecast-line);
+  background: none;
   text-align: start;
+  vertical-align: middle;
+}
+
+.aemet-forecast__table thead th {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.aemet-forecast__table tbody th {
+  font-weight: 600;
+}
+
+.aemet-forecast__condition {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.aemet-forecast__maximum,
+.aemet-forecast__minimum,
+.aemet-forecast__rain {
+  white-space: nowrap;
+}
+
+.aemet-forecast__maximum {
+  font-weight: 700;
+}
+
+/* Only days with data have a bar. It repeats the number next to it. */
+.aemet-forecast__rain[style]::after {
+  display: block;
+  width: 5rem;
+  height: 0.3125rem;
+  margin-block-start: 0.25rem;
+  content: "";
+  border-radius: 1rem;
+  background: linear-gradient(var(--aemet-forecast-accent) 0 0) 0 0 / var(--aemet-forecast-rain) 100% no-repeat var(--aemet-forecast-line);
+}
+
+.aemet-forecast__source {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* The block may be in a narrow region of a wide screen. */
+@container (max-width: 36rem) {
+  .aemet-forecast__next {
+    gap: 1.25rem 0.5rem;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .aemet-forecast__facts {
+    gap: 1rem 1.5rem;
+    padding-block-start: 1rem;
+  }
+
+  .aemet-forecast__table {
+    font-size: 0.875rem;
+  }
+
+  .aemet-forecast__table th,
+  .aemet-forecast__table td {
+    padding: 0.625rem 0.5rem 0.625rem 0;
+  }
+
+  .aemet-forecast__table thead th {
+    font-size: 0.75rem;
+  }
+
+  .aemet-forecast__condition {
+    flex-direction: column;
+    gap: 0.125rem;
+    align-items: flex-start;
+  }
+
+  .aemet-forecast__rain[style]::after {
+    width: 2.5rem;
+  }
 }

@@ -34,7 +34,7 @@ final class TestAemetClient implements AemetClientInterface {
     }
     return new DailyForecast('Ávila', 'Ávila', [
       new ForecastDay('2001-01-01', 'Pasado', 1, 1, 1),
-      new ForecastDay('2099-06-15', 'Cielo <b>raro</b>', 30, NULL, 0),
+      new ForecastDay('2099-06-15', 'Cielo <b>raro</b>', 30, NULL, 0, 'rain'),
     ]);
   }
 

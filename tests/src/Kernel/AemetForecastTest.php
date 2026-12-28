@@ -120,12 +120,29 @@ final class AemetForecastTest extends KernelTestBase {
     $this->assertCount(1, $this->cssSelect('tbody th[scope="row"] time[datetime="2099-06-15"]'));
     $region = $this->cssSelect('[role="region"][tabindex="0"]')[0];
     $this->assertSame((string) $region['aria-labelledby'], (string) $this->cssSelect('caption')[0]['id']);
-    $this->assertCount(2, $this->cssSelect('span[lang="es"]'), 'Spanish texts declare their language.');
+    $this->assertCount(2, $this->cssSelect('table span[lang="es"]'), 'Spanish texts declare their language.');
+    $this->assertCount(2, $this->cssSelect('.aemet-forecast__next--rain p[lang="es"]'), 'The summary shows the nearest day.');
+    $this->assertCount(2, $this->cssSelect('svg[aria-hidden="true"]'), 'Icons are hidden from assistive technology.');
     $this->assertText('30 °C');
     $this->assertText('0 %');
     $this->assertText('No data');
     $this->assertText('© AEMET');
     $this->assertRaw('Cielo &lt;b&gt;raro&lt;/b&gt;');
+  }
+
+  /**
+   * Tests that the Spanish translation is found and used.
+   */
+  public function testSpanishTranslation(): void {
+    $this->enableModules(['language', 'locale', 'file']);
+    $projects = ['aemet_forecast' => ['info' => []]];
+    $this->container->get('module_handler')->alter('locale_translation_projects', $projects);
+    $file = strtr($projects['aemet_forecast']['info']['interface translation server pattern'], [
+      '%project' => 'aemet_forecast',
+      '%language' => 'es',
+    ]);
+    $this->assertFileExists($this->root . '/' . $file);
+    $this->assertStringContainsString('msgstr "Prob. de lluvia"', (string) file_get_contents($this->root . '/' . $file));
   }
 
   /**
