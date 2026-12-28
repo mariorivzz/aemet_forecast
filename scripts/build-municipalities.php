@@ -15,9 +15,11 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli' || $argc !== 3) {
+$arguments = $_SERVER['argv'] ?? [];
+if (PHP_SAPI !== 'cli' || count($arguments) !== 3) {
   exit("Usage: php scripts/build-municipalities.php MASTER.json TRAM.txt\n");
 }
+[, $master_file, $tram_file] = $arguments;
 
 $provinces = [
   'Araba/Álava', 'Albacete', 'Alicante', 'Almería', 'Ávila', 'Badajoz',
@@ -33,7 +35,7 @@ $provinces = [
 
 // Fixed-width lines: 0-4 is the INE code and 42-46, the postal code.
 $postal_codes = [];
-foreach (new SplFileObject($argv[2]) as $line) {
+foreach (new SplFileObject($tram_file) as $line) {
   $postal_code = substr((string) $line, 42, 5);
   // The source has some codes of provinces that do not exist.
   if (preg_match('/^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/D', $postal_code)) {
@@ -41,7 +43,7 @@ foreach (new SplFileObject($argv[2]) as $line) {
   }
 }
 
-$master = mb_convert_encoding((string) file_get_contents($argv[1]), 'UTF-8', 'ISO-8859-15');
+$master = mb_convert_encoding((string) file_get_contents($master_file), 'UTF-8', 'ISO-8859-15');
 $municipalities = json_decode($master, TRUE, 512, JSON_THROW_ON_ERROR);
 usort(
   $municipalities,
