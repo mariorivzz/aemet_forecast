@@ -2,6 +2,7 @@
 
 Módulo para Drupal que muestra en un bloque accesible la predicción diaria de un municipio español, con datos de [AEMET OpenData](https://opendata.aemet.es/).
 
+- Los visitantes pueden buscar otro municipio por nombre o código postal, sin recargar la página.
 - Una caché compartida evita superar el límite de peticiones de AEMET.
 - Si AEMET falla, la página sigue funcionando y muestra un aviso.
 - La API key nunca se guarda en la configuración ni en los registros.
@@ -31,7 +32,7 @@ Módulo para Drupal que muestra en un bloque accesible la predicción diaria de 
    $settings['aemet_forecast.api_key'] = getenv('AEMET_API_KEY') ?: '';
    ```
 
-4. En **Estructura > Diseño de bloques**, coloca el bloque **AEMET daily forecast** e indica el código INE del municipio. Son cinco cifras: dos de provincia y tres de municipio. Por ejemplo, `28079` para Madrid.
+4. En **Estructura > Diseño de bloques**, coloca el bloque **AEMET daily forecast** e indica el código INE del municipio. Son cinco cifras: dos de provincia y tres de municipio. Por ejemplo, `28079` para Madrid. Es el municipio que se muestra por defecto; en el mismo formulario puedes quitar el buscador.
 
 ## Si no aparece la predicción
 
@@ -65,3 +66,5 @@ La guía completa está en [docs/01-entorno.md](docs/01-entorno.md) y las decisi
 ## Licencia y datos
 
 Código bajo GPL-2.0-or-later. Los datos son © AEMET, que autoriza su uso si se la cita como autora; el bloque incluye esa cita.
+
+Los códigos postales de `data/municipalities.csv` son una elaboración propia con datos del Callejero del Censo Electoral, extraídos del sitio web del INE: [www.ine.es](https://www.ine.es/).

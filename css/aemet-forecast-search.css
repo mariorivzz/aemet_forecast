@@ -1,0 +1,120 @@
+.aemet-forecast-search {
+  max-width: 32rem;
+  margin-block-end: 1.5rem;
+}
+
+.aemet-forecast-search__label {
+  display: block;
+  margin-block-end: 0.375rem;
+  font-weight: 600;
+}
+
+.aemet-forecast-search__field {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.aemet-forecast-search__input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  color: #12263c;
+  border: 1px solid #71879c;
+  border-radius: 0.75rem;
+  background: #fff;
+  font: inherit;
+}
+
+.aemet-forecast-search__button {
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  color: #fff;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #14609f;
+  font: inherit;
+  font-weight: 700;
+}
+
+.aemet-forecast-search__button:hover {
+  background: #0d477a;
+}
+
+.aemet-forecast-search :is(input, button):focus-visible {
+  outline: 3px solid #14609f;
+  outline-offset: 2px;
+}
+
+.aemet-forecast-search__suggestions {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline: 0;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  color: #12263c;
+  border: 1px solid #cbd9e6;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgb(18 38 60 / 18%);
+}
+
+.aemet-forecast-search__suggestions[hidden] {
+  display: none;
+}
+
+.aemet-forecast-search__suggestions li {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  cursor: pointer;
+  border-radius: 0.5rem;
+}
+
+.aemet-forecast-search__suggestions li:hover {
+  background: #eaf2f9;
+}
+
+.aemet-forecast-search__suggestions li[aria-selected="true"] {
+  color: #fff;
+  background: #14609f;
+}
+
+.aemet-forecast-search__message {
+  margin-block: 0 1.5rem;
+}
+
+.aemet-forecast-search__message p {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.aemet-forecast-search__message ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aemet-forecast-search__message a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+[data-aemet-forecast-result] {
+  transition: opacity 0.15s;
+}
+
+[data-aemet-forecast-result][aria-busy="true"] {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-aemet-forecast-result] {
+    transition: none;
+  }
+}

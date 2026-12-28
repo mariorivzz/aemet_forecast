@@ -1,0 +1,7 @@
+aemet_forecast.municipalities:
+  path: '/aemet-forecast/municipalities'
+  defaults:
+    _controller: '\Drupal\aemet_forecast\Controller\MunicipalityController::suggest'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'

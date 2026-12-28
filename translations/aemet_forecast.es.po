@@ -29,6 +29,32 @@ msgstr "Código INE de cinco cifras: dos de provincia y tres de municipio. Por e
 msgid "The municipality code must have exactly five digits, for example 28079."
 msgstr "El código del municipio debe tener exactamente cinco cifras, por ejemplo 28079."
 
+msgid "Let visitors search for another municipality"
+msgstr "Permitir que los visitantes busquen otro municipio"
+
+msgid "Municipality or postal code"
+msgstr "Municipio o código postal"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "There are several municipalities for “@place”. Choose one:"
+msgstr "Hay varios municipios para «@place». Elige uno:"
+
+msgid "No municipality was found for “@place”. Check the name or the postal code."
+msgstr "No se ha encontrado ningún municipio para «@place». Revisa el nombre o el código postal."
+
+msgid "Municipalities"
+msgstr "Municipios"
+
+msgid "Showing the forecast for @place"
+msgstr "Se muestra la predicción de @place"
+
+msgid "1 municipality found"
+msgid_plural "@count municipalities found"
+msgstr[0] "1 municipio encontrado"
+msgstr[1] "@count municipios encontrados"
+
 msgid "The weather forecast is not available right now. Please try again later."
 msgstr "La predicción del tiempo no está disponible en este momento. Inténtalo de nuevo más tarde."
 

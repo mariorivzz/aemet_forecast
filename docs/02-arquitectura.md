@@ -22,6 +22,8 @@ Visita
 | `ForecastProvider` | Caché, bloqueo, registros | HTTP, HTML |
 | `ForecastResult` | La predicción (o su ausencia) y cuándo caduca | Todo lo demás |
 | `DailyForecastBlock` | Configuración, fechas, render array | AEMET, HTTP |
+| `MunicipalityRepository` | Nombres, códigos postales y códigos INE | AEMET, HTTP, HTML |
+| `MunicipalityController` | Devolver sugerencias en JSON | Cómo se buscan |
 | `PageCacheSubscriber` | La cabecera `Expires` | El contenido |
 | `AemetForecastHooks` | Registrar la plantilla y la traducción | Todo lo demás |
 
@@ -53,8 +55,16 @@ Las demás clases usan `private readonly`, pero el bloque no. Drupal puede seria
 ### Textos en inglés con traducción incluida
 Drupal espera que el código esté en inglés. La traducción al español está en `translations/aemet_forecast.es.po` y Drupal la importa si el sitio usa ese idioma.
 
+### El buscador funciona sin JavaScript
+Es un formulario GET normal: `?place=41001` busca un texto y `?municipality=41091` elige un municipio. `js/aemet-forecast-search.js` solo añade sugerencias y evita la recarga: pide **esa misma URL** y cambia la parte del resultado. Así hay una sola forma de generar el HTML, los enlaces se pueden compartir y el botón Atrás funciona.
+
+### Los municipios están en un archivo
+AEMET usa códigos INE, no postales, y un código postal puede abarcar varios municipios. `data/municipalities.csv` relaciona ambos. Cambia muy poco, así que un archivo evita una tabla, una importación y depender de otro servicio en cada visita. Está ordenado por población: entre resultados iguales, sale antes el más grande.
+
+Para actualizarlo, `scripts/build-municipalities.php` lo genera a partir de los datos de AEMET y del INE.
+
 ## Lo que se dejó fuera
-Formulario global de ajustes, cron, JavaScript, mapas, buscador de municipios y predicción por horas. El municipio se configura en cada bloque, así que un ajuste global no aportaría nada.
+Formulario global de ajustes, cron, mapas y predicción por horas. El municipio se configura en cada bloque, así que un ajuste global no aportaría nada.
 
 ## Diferencias con el módulo contrib `aemet`
 Ese módulo muestra la predicción **por horas**; este, la diaria. Además, aquí la clave no se guarda en la configuración, los textos con acentos se convierten desde su codificación real, el bloque caduca con sus datos y hay tests automáticos.

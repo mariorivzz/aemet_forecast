@@ -31,6 +31,13 @@ final class AemetForecastHooks {
           'caption_id' => '',
         ],
       ],
+      'aemet_forecast_search' => [
+        'variables' => [
+          'place' => '',
+          'input_id' => '',
+          'suggestions_url' => '',
+        ],
+      ],
     ];
   }
 
