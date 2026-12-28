@@ -15,6 +15,7 @@ final readonly class ForecastDay {
     public ?int $maximum,
     public ?int $minimum,
     public ?int $rainProbability,
+    public ?string $icon = NULL,
   ) {}
 
 }

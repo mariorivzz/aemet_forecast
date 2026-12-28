@@ -58,10 +58,12 @@ final readonly class DailyForecast {
     // AEMET lists periods from widest to narrowest, leaves past ones without a
     // description, and omits "periodo" for the last days.
     $sky = NULL;
+    $icon = NULL;
     $period = NULL;
     foreach ($day['estadoCielo'] ?? [] as $item) {
       if (($item['descripcion'] ?? '') !== '') {
         $sky = (string) $item['descripcion'];
+        $icon = self::toIcon($item['value'] ?? NULL);
         $period = $item['periodo'] ?? NULL;
         break;
       }
@@ -82,7 +84,24 @@ final readonly class DailyForecast {
       self::toInt($day['temperatura']['maxima'] ?? NULL),
       self::toInt($day['temperatura']['minima'] ?? NULL),
       $rain,
+      $icon,
     );
+  }
+
+  /**
+   * Converts an AEMET sky code, such as "12" or "12n" at night, to an icon.
+   */
+  private static function toIcon(mixed $code): ?string {
+    return match (is_scalar($code) ? rtrim((string) $code, 'n') : '') {
+      '11' => 'clear',
+      '12', '13', '17' => 'partly',
+      '14', '15', '16' => 'cloudy',
+      '23', '24', '25', '26', '43', '44', '45', '46' => 'rain',
+      '33', '34', '35', '36', '71', '72', '73', '74' => 'snow',
+      '51', '52', '53', '54', '61', '62', '63', '64' => 'storm',
+      '81', '82', '83' => 'fog',
+      default => NULL,
+    };
   }
 
   /**

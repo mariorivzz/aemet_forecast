@@ -11,23 +11,84 @@
  *   - date: Date as YYYY-MM-DD.
  *   - label: Date for people, in the interface language.
  *   - sky: Sky description, in Spanish, or null.
+ *   - icon: Icon name (clear, partly, cloudy, rain, snow, storm or fog), or
+ *     null.
  *   - maximum, minimum: Temperatures in °C, or null.
  *   - rain: Probability of precipitation as a percentage, or null.
+ *
+ * Icons are decorative: the sky description is always next to them.
  *
  * @ingroup themeable
  */
 #}
+{% macro icon(name) %}
+  {% if name %}
+    <svg class="aemet-forecast__icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      {% if name == 'clear' %}
+        <g class="aemet-forecast__sun">
+          <circle cx="32" cy="32" r="13"/>
+          <path d="M32 5v7M32 52v7M5 32h7M52 32h7M12.9 12.9l5 5M46.1 46.1l5 5M12.9 51.1l5-5M46.1 17.9l5-5"/>
+        </g>
+      {% else %}
+        {% if name == 'partly' %}
+          <g class="aemet-forecast__sun">
+            <circle cx="41" cy="22" r="10"/>
+            <path d="M41 3v4M60 22h-4M54.4 8.6l-2.8 2.8M27.6 8.6l2.8 2.8M54.4 35.4l-2.8-2.8"/>
+          </g>
+        {% endif %}
+        <path class="aemet-forecast__cloud" d="M18 {{ name in ['partly', 'cloudy'] ? 52 : 42 }}a11 11 0 0 1-1.2-21.9A15 15 0 0 1 45.6 23.6 9.5 9.5 0 0 1 46 {{ name in ['partly', 'cloudy'] ? 52 : 42 }}z"/>
+        {% if name == 'rain' %}
+          <path class="aemet-forecast__drops" d="M21 48l-3 8M33 48l-3 8M45 48l-3 8"/>
+        {% elseif name == 'snow' %}
+          <path class="aemet-forecast__flakes" d="M20 50v.1M32 50v.1M44 50v.1M26 58v.1M38 58v.1"/>
+        {% elseif name == 'storm' %}
+          <path class="aemet-forecast__bolt" d="M34 38l-10 13h7l-3 11 11-14h-7l4-10z"/>
+        {% elseif name == 'fog' %}
+          <path class="aemet-forecast__fog" d="M12 49h40M18 57h28"/>
+        {% endif %}
+      {% endif %}
+    </svg>
+  {% endif %}
+{% endmacro %}
 {% set no_data = 'No data'|t %}
+{% set next = days|first %}
 <div class="aemet-forecast">
+  <div class="aemet-forecast__next aemet-forecast__next--{{ next.icon ?? 'cloudy' }}">
+    <div class="aemet-forecast__summary">
+      <p class="aemet-forecast__place" lang="es">{{ municipality }}</p>
+      <p class="aemet-forecast__date"><time datetime="{{ next.date }}">{{ next.label }}</time></p>
+      {% if next.maximum is not null %}
+        <p class="aemet-forecast__temperature">{{ next.maximum }}<span>°C</span></p>
+      {% endif %}
+      {% if next.sky is not null %}
+        <p class="aemet-forecast__sky" lang="es">{{ next.sky }}</p>
+      {% endif %}
+    </div>
+    {{ _self.icon(next.icon) }}
+    <dl class="aemet-forecast__facts">
+      <div>
+        <dt>{{ 'Maximum'|t({}, {'context': 'Temperature'}) }}</dt>
+        <dd>{{ next.maximum is null ? no_data : next.maximum ~ ' °C' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Minimum'|t({}, {'context': 'Temperature'}) }}</dt>
+        <dd>{{ next.minimum is null ? no_data : next.minimum ~ ' °C' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Chance of rain'|t }}</dt>
+        <dd>{{ next.rain is null ? no_data : next.rain ~ ' %' }}</dd>
+      </div>
+    </dl>
+  </div>
   <div class="aemet-forecast__scroll" role="region" aria-labelledby="{{ caption_id }}" tabindex="0">
     <table class="aemet-forecast__table">
-      <caption id="{{ caption_id }}">{{ 'Daily forecast for'|t }} <span lang="es">{{ municipality }} ({{ province }})</span></caption>
+      <caption id="{{ caption_id }}">{{ 'Daily forecast for'|t }} <span lang="es">{{ municipality }}{% if province != municipality %} ({{ province }}){% endif %}</span></caption>
       <thead>
         <tr>
           <th scope="col">{{ 'Day'|t }}</th>
           <th scope="col">{{ 'Sky'|t }}</th>
-          <th scope="col">{{ 'Maximum'|t }}</th>
-          <th scope="col">{{ 'Minimum'|t }}</th>
+          <th scope="col">{{ 'Maximum'|t({}, {'context': 'Temperature'}) }}</th>
+          <th scope="col">{{ 'Minimum'|t({}, {'context': 'Temperature'}) }}</th>
           <th scope="col">{{ 'Chance of rain'|t }}</th>
         </tr>
       </thead>
@@ -35,10 +96,10 @@
         {% for day in days %}
           <tr>
             <th scope="row"><time datetime="{{ day.date }}">{{ day.label }}</time></th>
-            <td>{% if day.sky is null %}{{ no_data }}{% else %}<span lang="es">{{ day.sky }}</span>{% endif %}</td>
-            <td>{{ day.maximum is null ? no_data : day.maximum ~ ' °C' }}</td>
-            <td>{{ day.minimum is null ? no_data : day.minimum ~ ' °C' }}</td>
-            <td>{{ day.rain is null ? no_data : day.rain ~ ' %' }}</td>
+            <td><div class="aemet-forecast__condition">{{ _self.icon(day.icon) }}{% if day.sky is null %}{{ no_data }}{% else %}<span lang="es">{{ day.sky }}</span>{% endif %}</div></td>
+            <td class="aemet-forecast__maximum">{{ day.maximum is null ? no_data : day.maximum ~ ' °C' }}</td>
+            <td class="aemet-forecast__minimum">{{ day.minimum is null ? no_data : day.minimum ~ ' °C' }}</td>
+            <td class="aemet-forecast__rain"{% if day.rain is not null %} style="--aemet-forecast-rain: {{ day.rain }}%"{% endif %}>{{ day.rain is null ? no_data : day.rain ~ ' %' }}</td>
           </tr>
         {% endfor %}
       </tbody>

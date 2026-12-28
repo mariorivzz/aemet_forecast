@@ -1,0 +1,63 @@
+# Spanish translation of the AEMET Forecast module.
+msgid ""
+msgstr ""
+"Project-Id-Version: aemet_forecast\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "AEMET Forecast"
+msgstr "Predicción de AEMET"
+
+msgid "Shows the AEMET daily forecast for a Spanish municipality in an accessible block."
+msgstr "Muestra en un bloque accesible la predicción diaria de AEMET para un municipio español."
+
+msgid "AEMET daily forecast"
+msgstr "Predicción diaria de AEMET"
+
+msgid "Weather"
+msgstr "El tiempo"
+
+msgid "Municipality code"
+msgstr "Código del municipio"
+
+msgid "Five-digit INE code: two for the province and three for the municipality. For example, 28079 for Madrid."
+msgstr "Código INE de cinco cifras: dos de provincia y tres de municipio. Por ejemplo, 28079 para Madrid."
+
+msgid "The municipality code must have exactly five digits, for example 28079."
+msgstr "El código del municipio debe tener exactamente cinco cifras, por ejemplo 28079."
+
+msgid "The weather forecast is not available right now. Please try again later."
+msgstr "La predicción del tiempo no está disponible en este momento. Inténtalo de nuevo más tarde."
+
+msgctxt "PHP date format"
+msgid "l j F"
+msgstr "l, j \\d\\e F"
+
+msgid "No data"
+msgstr "Sin datos"
+
+msgid "Daily forecast for"
+msgstr "Predicción diaria para"
+
+msgid "Day"
+msgstr "Día"
+
+msgid "Sky"
+msgstr "Cielo"
+
+msgctxt "Temperature"
+msgid "Maximum"
+msgstr "Máxima"
+
+msgctxt "Temperature"
+msgid "Minimum"
+msgstr "Mínima"
+
+msgid "Chance of rain"
+msgstr "Prob. de lluvia"
+
+msgid "Source:"
+msgstr "Fuente:"

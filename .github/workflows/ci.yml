@@ -45,7 +45,10 @@ jobs:
           composer config allow-plugins true
           # The core archive leaves out the test base classes.
           composer config preferred-install.drupal/core source
-          composer require --no-interaction --no-update "mariorivzz/aemet_forecast:@dev"
+          # core-recommended pins exact dependencies, so a security release of one
+          # of them cannot be installed until Drupal publishes its own.
+          composer remove --no-interaction --no-update drupal/core-recommended
+          composer require --no-interaction --no-update "drupal/core:~${{ matrix.drupal }}.0" "mariorivzz/aemet_forecast:@dev"
           composer require --no-interaction --dev "drupal/core-dev:~${{ matrix.drupal }}.0" ${{ matrix.drush }} -W
 
       - name: Coding standards
