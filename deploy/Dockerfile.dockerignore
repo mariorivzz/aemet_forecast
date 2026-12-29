@@ -1,0 +1,15 @@
+# Allow list: nothing enters the build unless it is here. This keeps out
+# secrets such as .ddev/config.local.yaml.
+*
+!aemet_forecast.*.yml
+!composer.json
+!config
+!css
+!data
+!deploy
+!js
+!src
+!templates
+!translations
+!.ddev/demo/cielo
+!.ddev/demo/site.php
