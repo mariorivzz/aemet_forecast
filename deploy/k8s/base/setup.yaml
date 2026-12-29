@@ -1,0 +1,68 @@
+# Installs or updates the site. A Job cannot be modified, so deploy/up.sh
+# deletes the previous one in each deployment.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: setup
+  labels:
+    app.kubernetes.io/component: setup
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: setup
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 33
+        runAsGroup: 33
+        fsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: setup
+          image: aemet-site
+          command: [site-setup]
+          envFrom:
+            - configMapRef:
+                name: site
+            - secretRef:
+                name: site
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: database
+                  key: DB_PASSWORD
+            # Only this Job needs it, so the web pods do not receive it.
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: admin
+                  key: ADMIN_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: files
+              mountPath: /opt/drupal/web/sites/default/files
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: files
+          persistentVolumeClaim:
+            claimName: files
+        - name: tmp
+          emptyDir: {}

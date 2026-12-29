@@ -1,0 +1,14 @@
+# Uploaded images and the CSS that Drupal combines. All the web pods share it.
+# ReadWriteOnce means one node, not one pod: with several nodes this needs
+# ReadWriteMany storage or an object store.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: files
+  labels:
+    app.kubernetes.io/component: files
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

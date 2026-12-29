@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tiempo
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: tiempo
+resources:
+  - namespace.yaml
+  - database.yaml
+  - files.yaml
+  - setup.yaml
+  - web.yaml
+# The name gets a hash of the content, so a change here restarts the pods.
+configMapGenerator:
+  - name: site
+    literals:
+      - DB_HOST=database
+      - DB_NAME=drupal
+      - DB_USER=drupal
+      - TRUSTED_HOSTS=^localhost$

@@ -1,0 +1,33 @@
+{
+    "name": "mariorivzz/aemet-site",
+    "description": "The Drupal site that goes in the container image.",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "composer/installers": "^2.3",
+        "drupal/core": "~11.5.0",
+        "drupal/core-composer-scaffold": "~11.5.0",
+        "drush/drush": "^13.8"
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "drupal/core-composer-scaffold": true,
+            "symfony/runtime": true
+        },
+        "platform": {
+            "php": "8.3.38"
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "drupal-scaffold": {
+            "locations": {
+                "web-root": "web/"
+            }
+        },
+        "installer-paths": {
+            "web/core": ["type:drupal-core"]
+        }
+    }
+}

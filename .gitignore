@@ -12,3 +12,6 @@
 .env.local
 /.editorconfig
 /.gitattributes
+
+# Passwords of the local cluster, created by deploy/up.sh.
+/deploy/k8s/overlays/local/*.env
