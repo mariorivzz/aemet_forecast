@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Page layout: header, one content column and an optional footer.
+ */
+#}
+<div class="page">
+  <header class="site-header">
+    {{ page.header }}
+    {{ page.menu }}
+  </header>
+  <main class="site-main">
+    <a id="main-content" tabindex="-1"></a>
+    {{ page.highlighted }}
+    {{ page.content }}
+  </main>
+  {% if page.footer %}
+    <footer class="site-footer">{{ page.footer }}</footer>
+  {% endif %}
+</div>

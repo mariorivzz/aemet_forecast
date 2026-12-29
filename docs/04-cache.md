@@ -1,6 +1,6 @@
 # 4. La caché
 
-Es la parte más difícil del módulo y la que más juego da en una entrevista.
+Es la parte más difícil del módulo: hay que mostrar datos recientes sin preguntar a AEMET en cada visita.
 
 ## Las capas
 
