@@ -227,10 +227,12 @@ final class DailyForecastBlock extends BlockBase implements ContainerFactoryPlug
     $days = $result->forecast ? $this->buildDays($result->forecast) : [];
 
     if ($result->forecast && $days) {
+      // AEMET writes "Coruña, A"; the data of the module, "A Coruña".
+      $municipality = $this->municipalities->get($code);
       $build = [
         '#theme' => 'aemet_forecast',
-        '#municipality' => $result->forecast->municipality,
-        '#province' => $result->forecast->province,
+        '#municipality' => $municipality->name ?? $result->forecast->municipality,
+        '#province' => $municipality->province ?? $result->forecast->province,
         '#days' => $days,
         '#caption_id' => Html::getUniqueId('aemet-forecast-caption'),
         '#attached' => ['library' => ['aemet_forecast/forecast']],

@@ -167,6 +167,9 @@ final class AemetForecastTest extends KernelTestBase {
     if ($message !== NULL) {
       $this->assertRaw($message);
     }
+    if ($code === '15030') {
+      $this->assertSame('A Coruña', (string) $this->cssSelect('.aemet-forecast__place')[0]);
+    }
     if ($query === '?place=moya') {
       $this->assertCount(1, $this->cssSelect('a[href="?municipality=16135"]'));
     }

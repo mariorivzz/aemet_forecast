@@ -21,13 +21,9 @@ Al llamar sin clave, AEMET respondió `200` con el cuerpo vacío. Además, algun
 ### La codificación
 `json_decode()` solo acepta UTF-8, pero la especificación de AEMET dice que los datos usan **ISO-8859-15**. Una "Á" rompería el JSON entero.
 
-No todo llega así: un error real de AEMET llegó en UTF-8. Por eso primero se comprueba y solo se convierte si hace falta:
+No todo llega así. Algunos errores vienen en UTF-8 y, en las predicciones, **el nombre del municipio y el de la provincia llegan en UTF-8 dentro de un texto en ISO-8859-15**. Si se convierte todo, "Ávila" acaba como "Ãvila".
 
-```php
-if (!mb_check_encoding($body, 'UTF-8')) {
-  $body = mb_convert_encoding($body, 'UTF-8', 'ISO-8859-15');
-}
-```
+Por eso `toUtf8()` recorre el texto: deja los caracteres que ya son UTF-8 y convierte solo los demás.
 
 ### Tramos vacíos
 Cada día se divide en tramos (`00-24`, `12-24`, `18-24`...). Los del día actual que ya han pasado llegan vacíos, incluido `00-24`. Se usa el primer tramo con descripción, y la lluvia de **ese mismo tramo**, porque los pasados pueden contener un 0 engañoso.
@@ -49,5 +45,5 @@ Comprobar la URL no basta: Guzzle sigue redirecciones por defecto, y una podría
 ## ¿Por qué no reintenta?
 La petición ocurre mientras alguien espera la página. Reintentar alargaría la espera y, con un error 429, empeoraría el problema. El siguiente intento llega cuando caduca el fallo guardado, a los cinco minutos.
 
-## Lo que queda por comprobar
-La codificación y la estructura del JSON se han probado con datos simulados y con el XML público de AEMET. Falta una petición con una API key real.
+## Cómo se ha comprobado
+Los tests usan respuestas simuladas, para no depender de AEMET. Además, se ha probado a mano con una API key real: así se descubrió la mezcla de codificaciones, que ahora tiene su propio test.
