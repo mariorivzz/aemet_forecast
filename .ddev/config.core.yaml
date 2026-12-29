@@ -1,0 +1,6 @@
+# Loaded after config.contrib.yaml, which "ddev add-on" may overwrite.
+web_environment:
+  # Install the Drupal version of composer.json, with drupal/core. The default is
+  # drupal/core-recommended, which pins exact dependencies: a security release of
+  # one of them cannot be installed until Drupal publishes its own.
+  - IGNORE_PROJECT_DRUPAL_CORE_VERSION=0

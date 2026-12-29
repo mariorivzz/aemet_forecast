@@ -87,6 +87,20 @@ final class AemetClientTest extends UnitTestCase {
   }
 
   /**
+   * Tests a forecast in ISO-8859-15 with the names in UTF-8, as AEMET sends.
+   */
+  public function testMixedEncodings(): void {
+    $json = (string) file_get_contents(__DIR__ . '/../../fixtures/daily.json');
+    $body = str_replace('Cubierto con lluvia', "Lluvia d\xE9bil", str_replace('Ávila', "\xC3\x81vila", $json));
+    $this->assertFalse(mb_check_encoding($body, 'UTF-8'));
+
+    $forecast = $this->createClient([self::envelope(), new Response(200, [], $body)])->getDailyForecast('05019');
+    $this->assertSame('Ávila', $forecast->municipality);
+    $this->assertSame('Ávila', $forecast->province);
+    $this->assertSame('Lluvia débil', $forecast->days[1]->sky);
+  }
+
+  /**
    * Tests that every failure becomes a safe exception.
    *
    * @param list<\GuzzleHttp\Psr7\Response|\Throwable> $responses

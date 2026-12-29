@@ -81,13 +81,8 @@ final class AemetClient implements AemetClientInterface {
       throw new AemetException("AEMET answered with HTTP status $status.");
     }
 
-    // Forecasts are ISO-8859-15 but some AEMET errors are UTF-8.
-    if (!mb_check_encoding($body, 'UTF-8')) {
-      $body = mb_convert_encoding($body, 'UTF-8', 'ISO-8859-15');
-    }
-
     // An empty body with status 200 is how AEMET answers without an API key.
-    $data = json_decode($body, TRUE);
+    $data = json_decode(self::toUtf8($body), TRUE);
     if (!is_array($data)) {
       throw new AemetException('AEMET answered with an empty or invalid body.');
     }
@@ -99,6 +94,23 @@ final class AemetClient implements AemetClientInterface {
     }
 
     return $data;
+  }
+
+  /**
+   * Converts a body to UTF-8.
+   *
+   * AEMET declares ISO-8859-15, but it sends the names of municipalities in
+   * UTF-8 inside the same body, and some errors are entirely in UTF-8. So keep
+   * the characters that are already valid and convert only the other bytes.
+   */
+  private static function toUtf8(string $body): string {
+    return (string) preg_replace_callback(
+      '/[\xC2-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\x80-\xFF]/',
+      static fn(array $match): string => strlen($match[0]) > 1
+        ? $match[0]
+        : (string) mb_convert_encoding($match[0], 'UTF-8', 'ISO-8859-15'),
+      $body,
+    );
   }
 
 }

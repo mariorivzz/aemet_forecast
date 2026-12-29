@@ -1,0 +1,13 @@
+name: Cielo
+type: theme
+base theme: false
+description: 'Tema sencillo y moderno para el sitio de demostración de AEMET Forecast.'
+core_version_requirement: ^11.5 || ^12
+libraries:
+  - cielo/global
+regions:
+  header: Cabecera
+  menu: Menú
+  highlighted: Mensajes
+  content: Contenido
+  footer: Pie

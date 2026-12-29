@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+
+## Description: Prepare the demo site: Drupal in Spanish, the module, a theme and the front page
+## Usage: setup
+## Example: "ddev setup"
+
+set -eu -o pipefail
+cd "$DDEV_COMPOSER_ROOT"
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+
+if [ ! -x vendor/bin/drush ]; then
+  step "Descargando Drupal y las herramientas (varios minutos)"
+  .ddev/commands/web/poser
+fi
+
+step "Enlazando el módulo y el tema de la demo"
+.ddev/commands/web/symlink-project > /dev/null 2>&1
+theme="$DDEV_DOCROOT/themes/custom/cielo"
+mkdir -p "$(dirname "$theme")"
+if [ ! -e "$theme" ]; then
+  # Relative, so that it also works outside the container.
+  ln -s "$(realpath --relative-to="$(dirname "$theme")" .ddev/demo/cielo)" "$theme"
+fi
+
+settings="$DDEV_DOCROOT/sites/default/settings.php"
+if ! grep -q "aemet_forecast.api_key" "$settings"; then
+  chmod u+w "$DDEV_DOCROOT/sites/default" "$settings"
+  printf "\n%s\n" "\$settings['aemet_forecast.api_key'] = getenv('AEMET_API_KEY') ?: '';" >> "$settings"
+fi
+
+if [ "$(vendor/bin/drush status --field=bootstrap 2> /dev/null)" = "Successful" ]; then
+  step "Drupal ya está instalado: no se modifica"
+else
+  step "Instalando Drupal en español"
+  vendor/bin/drush site:install standard --locale=es --site-name="El tiempo" --account-name=admin --account-pass=admin --yes
+  vendor/bin/drush pm:install aemet_forecast --yes
+  vendor/bin/drush theme:install cielo --yes
+  vendor/bin/drush php:script .ddev/demo/site.php
+fi
+vendor/bin/drush cache:rebuild
+
+step "Listo: $DDEV_PRIMARY_URL"
+if [ -z "${AEMET_API_KEY:-}" ]; then
+  printf '\033[33mFalta la API key de AEMET: verás un aviso en lugar de la predicción.\nEl README explica cómo añadirla.\033[0m\n'
+fi

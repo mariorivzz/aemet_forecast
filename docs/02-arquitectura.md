@@ -4,11 +4,12 @@
 
 ```
 Visita
-  └─ DailyForecastBlock        pide la predicción de un municipio
-       └─ ForecastProvider     ¿está en caché?
-            ├─ sí ─────────────> la devuelve
-            └─ no ─ AemetClient  dos peticiones HTTP a AEMET
-                      └─ DailyForecast::fromApi()  JSON -> objeto
+  └─ DailyForecastBlock        decide qué municipio mostrar
+       ├─ MunicipalityRepository  si hay una búsqueda, ¿a qué municipio se refiere?
+       ├─ ForecastProvider     ¿está en caché?
+       │    ├─ sí ─────────────> la devuelve
+       │    └─ no ─ AemetClient  dos peticiones HTTP a AEMET
+       │              └─ DailyForecast::fromApi()  JSON -> objeto
        └─ aemet-forecast.html.twig   objeto -> HTML
   └─ PageCacheSubscriber       pone fecha de caducidad a la página
 ```
@@ -19,13 +20,13 @@ Visita
 |---|---|---|
 | `AemetClient` | HTTP, API key, codificación | Caché, HTML |
 | `DailyForecast` y `ForecastDay` | La estructura de los datos de AEMET | HTTP, Drupal |
-| `ForecastProvider` | Caché, bloqueo, registros | HTTP, HTML |
+| `ForecastProvider` | Caché, bloqueo, límite de búsquedas, registros | HTTP, HTML |
 | `ForecastResult` | La predicción (o su ausencia) y cuándo caduca | Todo lo demás |
-| `DailyForecastBlock` | Configuración, fechas, render array | AEMET, HTTP |
+| `DailyForecastBlock` | Configuración, búsqueda en la URL, fechas, render array | AEMET, HTTP |
 | `MunicipalityRepository` | Nombres, códigos postales y códigos INE | AEMET, HTTP, HTML |
 | `MunicipalityController` | Devolver sugerencias en JSON | Cómo se buscan |
 | `PageCacheSubscriber` | La cabecera `Expires` | El contenido |
-| `AemetForecastHooks` | Registrar la plantilla y la traducción | Todo lo demás |
+| `AemetForecastHooks` | Registrar las plantillas y la traducción | Todo lo demás |
 
 La prueba de que está bien repartido: si AEMET cambia su JSON, solo tocas `DailyForecast`. Si cambia la caducidad, solo `ForecastProvider`.
 
